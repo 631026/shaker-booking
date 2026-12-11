@@ -22,18 +22,18 @@ button{border:0;border-radius:9px;padding:11px 14px;font-weight:700;cursor:point
 .toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px;flex-wrap:wrap}
 .nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.nav button{padding:8px 11px}.nav strong{font-size:14px;min-width:150px;text-align:center}.nav select{width:auto;padding:8px}
 .summary{font-size:12px;color:var(--muted)}
-.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin:0 0 12px}.sw{display:inline-block;width:14px;height:8px;border-radius:3px;margin-right:5px;background:#6d9dbd}.sw.me{background:#e6a65d}.sw.now{width:2px;height:11px;background:#d33;vertical-align:-2px}
-.tl{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
-.tlin{min-width:calc(78px + var(--n)*64px)}
-.row{display:flex;border-bottom:1px solid var(--line)}.row:last-child{border-bottom:0}
-.lab{flex:0 0 78px;position:sticky;left:0;z-index:3;background:#fbfcfd;border-right:1px solid var(--line);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
-.track{flex:1;position:relative;height:44px;background:linear-gradient(to right,var(--line) 1px,transparent 1px) 0 0/calc(100%/var(--n)) 100%}
-.head .track{height:auto;display:flex;background:#f7f9fa}.head .lab{background:#f7f9fa}
-.dh{flex:1;text-align:center;font-size:11px;padding:7px 0;border-left:1px solid var(--line);color:#526170;font-weight:700;line-height:1.4}
-.dh.sat{color:#2d6fa8}.dh.sun{color:var(--red)}.dh.today{background:#fff6dd}
-.bar{position:absolute;top:6px;bottom:6px;background:#6d9dbd;color:#fff;border-radius:6px;font-size:11px;font-weight:700;padding:0 6px;display:flex;align-items:center;overflow:hidden;white-space:nowrap;cursor:pointer;min-width:3px;border:0;text-align:left}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin:0 0 12px}.sw{display:inline-block;width:14px;height:8px;border-radius:3px;margin-right:5px;background:#6d9dbd}.sw.me{background:#e6a65d}.sw.now{height:2px;background:#d33;vertical-align:3px}
+.tl{overflow:auto;max-height:72vh;border:1px solid var(--line);border-radius:10px;--dh:96px}
+.tlin{display:grid;grid-template-columns:58px repeat(9,minmax(72px,1fr));min-width:calc(58px + 9*72px)}
+.mh{position:sticky;top:0;z-index:4;background:#f7f9fa;border-bottom:1px solid var(--line);border-left:1px solid var(--line);font-size:12px;font-weight:700;text-align:center;padding:10px 2px}
+.corner{position:sticky;top:0;left:0;z-index:6;background:#f7f9fa;border-bottom:1px solid var(--line)}
+.dcol{position:sticky;left:0;z-index:3;background:#fbfcfd}
+.dl{height:var(--dh);border-bottom:1px solid var(--line);font-size:11px;font-weight:700;color:#526170;text-align:center;padding-top:6px;line-height:1.4}
+.dl.sat{color:#2d6fa8}.dl.sun{color:var(--red)}.dl.today{background:#fff6dd}
+.track{position:relative;height:calc(var(--n)*var(--dh));border-left:1px solid var(--line);background:linear-gradient(to bottom,transparent calc(var(--dh) - 1px),var(--line) calc(var(--dh) - 1px)) 0 0/100% var(--dh)}
+.bar{position:absolute;left:3px;right:3px;background:#6d9dbd;color:#fff;border-radius:6px;font-size:11px;font-weight:700;padding:3px 5px;overflow:hidden;cursor:pointer;min-height:3px;border:0;text-align:left;line-height:1.3;word-break:break-all;display:flex;align-items:flex-start;justify-content:flex-start}
 .bar.me{background:#e6a65d}.bar:hover{filter:brightness(1.08)}
-.nowline{position:absolute;top:0;bottom:0;width:2px;background:#d33;z-index:2;pointer-events:none}
+.nowline{position:absolute;left:0;right:0;height:2px;background:#d33;z-index:2;pointer-events:none}
 .daylist{margin-top:18px}.daylist h3{font-size:13px;margin:0 0 9px}
 .booking{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--line);padding:11px 0;font-size:12px}.booking b{font-size:12px}.booking small{display:block;color:var(--muted);margin-top:4px;line-height:1.5}
 .emptymsg{font-size:12px;color:var(--muted);padding:12px 0}
@@ -110,18 +110,18 @@ function render(){
  const last=new Date(ret-1);
  $('title').textContent=`${rs.getMonth()+1}/${rs.getDate()} 〜 ${last.getMonth()+1}/${last.getDate()}`;
  const myName=$('name').value.trim(),all=load();
- let h=`<div class="row head" style="--n:${span}"><div class="lab"></div><div class="track">`;
+ let h='<div class="corner"></div>'+machines.map(m=>`<div class="mh">${esc(mlabel(m))}</div>`).join('')+'<div class="dcol">';
  for(let i=0;i<span;i++){const d=new Date(rs.getFullYear(),rs.getMonth(),rs.getDate()+i),w=d.getDay();
-  h+=`<div class="dh ${w===6?'sat':w===0?'sun':''} ${ld(d)===ld(today)?'today':''}">${d.getMonth()+1}/${d.getDate()}<br>${WD[w]}</div>`}
- h+='</div></div>';
- const now=Date.now(),nowL=(now-rt)/tot*100;
+  h+=`<div class="dl ${w===6?'sat':w===0?'sun':''} ${ld(d)===ld(today)?'today':''}">${d.getMonth()+1}/${d.getDate()}<br>${WD[w]}</div>`}
+ h+='</div>';
+ const now=Date.now();
  machines.forEach(m=>{
-  h+=`<div class="row" style="--n:${span}"><div class="lab">${esc(mlabel(m))}</div><div class="track">`;
-  if(now>=rt&&now<ret)h+=`<div class="nowline" style="left:${nowL}%"></div>`;
+  h+='<div class="track">';
+  if(now>=rt&&now<ret)h+=`<div class="nowline" style="top:${(now-rt)/tot*100}%"></div>`;
   all.filter(b=>b.machine===m&&b.start<ret&&b.end>rt).forEach(b=>{
    const s=Math.max(b.start,rt),e=Math.min(b.end,ret);
-   h+=`<button class="bar ${myName&&b.name===myName?'me':''}" style="left:${(s-rt)/tot*100}%;width:${(e-s)/tot*100}%" title="${esc(b.name)}｜${fmt(b.start)}〜${fmt(b.end)}" onclick="askCancel('${b.id}')">${esc(b.name)}</button>`});
-  h+='</div></div>'});
+   h+=`<button class="bar ${myName&&b.name===myName?'me':''}" style="top:${(s-rt)/tot*100}%;height:${(e-s)/tot*100}%" title="${esc(b.name)}｜${fmt(b.start)}〜${fmt(b.end)}" onclick="askCancel('${b.id}')">${esc(b.name)}</button>`});
+  h+='</div>'});
  $('tl').style.setProperty('--n',span);$('tl').innerHTML=h;
  const list=all.filter(b=>b.start<ret&&b.end>rt).sort((a,b)=>a.start-b.start);
  $('list').innerHTML=list.length?list.map(b=>`<div class="booking"><div><b>${esc(mlabel(b.machine))} · ${fmt(b.start)} 〜 ${fmt(b.end)}</b><small>${esc(b.name)} · ${b.rpm} rpm · ${b.temperature} ℃${b.memo?' · '+esc(b.memo):''}</small></div><button class="danger" onclick="askCancel('${b.id}')">取消</button></div>`).join(''):'<div class="emptymsg">この期間の予約はありません。</div>';
