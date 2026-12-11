@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>震盪機 予約システム（9台版）</title>
+<style>
+:root{--ink:#1d2935;--muted:#687887;--line:#e2e8ed;--bg:#f4f7f9;--blue:#315f83;--blue2:#e8f1f7;--red:#a43c3c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans JP",sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);padding:22px max(18px,calc((100vw - 1180px)/2));display:flex;justify-content:space-between;align-items:center;gap:16px}
+h1{font-size:21px;margin:0;font-weight:750}.sub{font-size:12px;color:var(--muted);margin-top:5px}
+.pill{font-size:12px;background:var(--blue2);color:var(--blue);padding:7px 11px;border-radius:20px;white-space:nowrap}
+main{max-width:1180px;margin:26px auto;padding:0 18px 50px;display:grid;grid-template-columns:340px minmax(0,1fr);gap:20px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:20px;box-shadow:0 3px 12px #1b35400a;min-width:0}
+h2{font-size:16px;margin:0 0 17px}.field{margin:13px 0}.field label{display:block;font-size:12px;font-weight:700;color:#526170;margin-bottom:7px}
+input,select{width:100%;padding:11px 12px;border:1px solid #ccd6de;border-radius:9px;background:#fff;font:inherit;color:var(--ink);font-size:14px}
+input:focus,select:focus{outline:2px solid #a9c8de;border-color:#6b9cbd}
+.two{display:grid;grid-template-columns:1.5fr 1fr;gap:8px}
+button{border:0;border-radius:9px;padding:11px 14px;font-weight:700;cursor:pointer;font-size:13px}
+.primary{background:var(--blue);color:#fff;width:100%;margin-top:8px}.secondary{background:#edf2f5;color:#33495a}.danger{background:#fff0f0;color:var(--red)}
+.note{font-size:11px;line-height:1.6;color:var(--muted);margin-top:12px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px;flex-wrap:wrap}
+.nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.nav button{padding:8px 11px}.nav strong{font-size:14px;min-width:150px;text-align:center}.nav select{width:auto;padding:8px}
+.summary{font-size:12px;color:var(--muted)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin:0 0 12px}.sw{display:inline-block;width:14px;height:8px;border-radius:3px;margin-right:5px;background:#6d9dbd}.sw.me{background:#e6a65d}.sw.now{width:2px;height:11px;background:#d33;vertical-align:-2px}
+.tl{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+.tlin{min-width:calc(78px + var(--n)*64px)}
+.row{display:flex;border-bottom:1px solid var(--line)}.row:last-child{border-bottom:0}
+.lab{flex:0 0 78px;position:sticky;left:0;z-index:3;background:#fbfcfd;border-right:1px solid var(--line);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.track{flex:1;position:relative;height:44px;background:linear-gradient(to right,var(--line) 1px,transparent 1px) 0 0/calc(100%/var(--n)) 100%}
+.head .track{height:auto;display:flex;background:#f7f9fa}.head .lab{background:#f7f9fa}
+.dh{flex:1;text-align:center;font-size:11px;padding:7px 0;border-left:1px solid var(--line);color:#526170;font-weight:700;line-height:1.4}
+.dh.sat{color:#2d6fa8}.dh.sun{color:var(--red)}.dh.today{background:#fff6dd}
+.bar{position:absolute;top:6px;bottom:6px;background:#6d9dbd;color:#fff;border-radius:6px;font-size:11px;font-weight:700;padding:0 6px;display:flex;align-items:center;overflow:hidden;white-space:nowrap;cursor:pointer;min-width:3px;border:0;text-align:left}
+.bar.me{background:#e6a65d}.bar:hover{filter:brightness(1.08)}
+.nowline{position:absolute;top:0;bottom:0;width:2px;background:#d33;z-index:2;pointer-events:none}
+.daylist{margin-top:18px}.daylist h3{font-size:13px;margin:0 0 9px}
+.booking{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--line);padding:11px 0;font-size:12px}.booking b{font-size:12px}.booking small{display:block;color:var(--muted);margin-top:4px;line-height:1.5}
+.emptymsg{font-size:12px;color:var(--muted);padding:12px 0}
+.modalback{position:fixed;inset:0;background:#10202c66;display:none;align-items:center;justify-content:center;padding:20px;z-index:10}.modal{background:#fff;border-radius:14px;padding:22px;max-width:380px;width:100%}.modal h3{margin:0 0 10px;font-size:16px}.modal p{font-size:13px;color:var(--muted);line-height:1.7;margin:0 0 12px}
+footer{max-width:1180px;margin:-30px auto 25px;padding:0 18px;color:var(--muted);font-size:11px;line-height:1.6}
+@media(max-width:850px){main{grid-template-columns:1fr;margin-top:16px}.panel{padding:17px}header{padding:17px 18px}h1{font-size:18px}}
+</style>
+</head>
+<body>
+<header><div><h1>震盪機 予約システム</h1><div class="sub">研究室共有カレンダー · 9台</div></div><span class="pill">予約状況</span></header>
+<main>
+<section class="panel">
+<h2>新しい予約</h2>
+<div class="field"><label for="name">予約者名</label><input id="name" placeholder="例：山田 太郎" autocomplete="name"></div>
+<div class="field"><label for="machine">震盪機</label><select id="machine"></select></div>
+<div class="field"><label for="rpm">震盪速度（rpm）</label><input id="rpm" type="number" min="0" step="1" placeholder="例：120"></div>
+<div class="field"><label for="temperature">温度（℃）</label><input id="temperature" type="number" step="0.1" placeholder="例：37"></div>
+<div class="field"><label>開始（日付・時刻）</label><div class="two"><input id="sdate" type="date"><select id="stime"></select></div></div>
+<div class="field"><label>終了（日付・時刻）</label><div class="two"><input id="edate" type="date"><select id="etime"></select></div></div>
+<div class="field"><label for="memo">メモ（任意）</label><input id="memo" placeholder="実験内容など"></div>
+<button class="primary" id="reserve">この内容で予約する</button>
+<div class="note" id="status">共有データを読み込み中…</div><div class="note">複数日にまたがる予約もできます。同じ震盪機で期間が重なる場合は登録できません。</div>
+</section>
+<section class="panel">
+<div class="toolbar"><div><h2 style="margin:0 0 4px">予約カレンダー</h2><div class="summary">バーをクリックすると詳細・取消ができます</div></div>
+<div class="nav"><button class="secondary" id="prev">‹</button><strong id="title"></strong><button class="secondary" id="next">›</button><button class="secondary" id="todayBtn">今日</button><select id="span"><option value="7">7日間</option><option value="14">14日間</option><option value="28">28日間</option></select></div></div>
+<div class="legend"><span><i class="sw"></i>予約あり</span><span><i class="sw me"></i>自分の予約</span><span><i class="sw now"></i>現在時刻</span></div>
+<div class="tl"><div class="tlin" id="tl"></div></div>
+<div class="daylist"><h3>表示期間の予約一覧</h3><div id="list"></div></div>
+</section>
+</main>
+<footer>予約は共有データベースに保存され、このページを開いている全員に反映されます。予約の取消は誰でも自由にできます。</footer>
+<div class="modalback" id="modal"><div class="modal"><h3>予約の詳細</h3><p id="modaltext"></p><div style="display:flex;gap:8px;margin-top:14px"><button class="secondary" id="closemodal" style="flex:1">戻る</button><button class="danger" id="confirmcancel" style="flex:1">予約を取り消す</button></div></div></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const DAY=864e5,WD='日月火水木金土';
+const machines=['1','2','3','4','5','6','7','鉄人','ピザ'];
+const mlabel=m=>/^\d+$/.test(m)?m+'号機':m;
+$('machine').innerHTML=machines.map(m=>`<option value="${m}">${mlabel(m)}</option>`).join('');
+const times=[];for(let i=0;i<48;i++)times.push(String(i>>1).padStart(2,'0')+':'+(i%2?'30':'00'));
+['stime','etime'].forEach(id=>$(id).innerHTML=times.map(t=>`<option>${t}</option>`).join(''));
+$('stime').value='09:00';$('etime').value='18:00';
+const pad=n=>String(n).padStart(2,'0');
+const ld=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const sod=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
+const fmt=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]}) ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=new Date();
+$('sdate').value=$('edate').value=ld(today);
+let rs=sod(today),span=7,cancelTarget=null;
+
+// ---- 共有データ（Firebase Firestore） ----
+const firebaseConfig={
+ apiKey:"AIzaSyCKyqGx2Sh-W3OCE58vZqtVfcM22-dPxXs",
+ authDomain:"shaker-reserve.firebaseapp.com",
+ projectId:"shaker-reserve",
+ appId:"1:543083095510:web:584b5c6e36b6af9566b077",
+};
+let db=null,all=[];
+const load=()=>all;
+function status(t){$('status').textContent=t;$('status').style.color=t?'#a43c3c':''}
+try{
+ if(firebaseConfig.apiKey==='YOUR_API_KEY')throw new Error('firebaseConfig が未設定です（README参照）');
+ firebase.initializeApp(firebaseConfig);db=firebase.firestore();status('');
+ db.collection('bookings').onSnapshot(snap=>{all=snap.docs.map(d=>d.data());render()},e=>status('データの読み込みに失敗しました：'+e.message));
+}catch(e){db=null;status('共有データベースに接続できません：'+e.message)}
+try{$('name').value=localStorage.getItem('shakerNameDemo')||''}catch(e){}
+
+// ---- 描画 ----
+function render(){
+ const re=new Date(rs.getFullYear(),rs.getMonth(),rs.getDate()+span),rt=+rs,ret=+re,tot=ret-rt;
+ const last=new Date(ret-1);
+ $('title').textContent=`${rs.getMonth()+1}/${rs.getDate()} 〜 ${last.getMonth()+1}/${last.getDate()}`;
+ const myName=$('name').value.trim(),all=load();
+ let h=`<div class="row head" style="--n:${span}"><div class="lab"></div><div class="track">`;
+ for(let i=0;i<span;i++){const d=new Date(rs.getFullYear(),rs.getMonth(),rs.getDate()+i),w=d.getDay();
+  h+=`<div class="dh ${w===6?'sat':w===0?'sun':''} ${ld(d)===ld(today)?'today':''}">${d.getMonth()+1}/${d.getDate()}<br>${WD[w]}</div>`}
+ h+='</div></div>';
+ const now=Date.now(),nowL=(now-rt)/tot*100;
+ machines.forEach(m=>{
+  h+=`<div class="row" style="--n:${span}"><div class="lab">${esc(mlabel(m))}</div><div class="track">`;
+  if(now>=rt&&now<ret)h+=`<div class="nowline" style="left:${nowL}%"></div>`;
+  all.filter(b=>b.machine===m&&b.start<ret&&b.end>rt).forEach(b=>{
+   const s=Math.max(b.start,rt),e=Math.min(b.end,ret);
+   h+=`<button class="bar ${myName&&b.name===myName?'me':''}" style="left:${(s-rt)/tot*100}%;width:${(e-s)/tot*100}%" title="${esc(b.name)}｜${fmt(b.start)}〜${fmt(b.end)}" onclick="askCancel('${b.id}')">${esc(b.name)}</button>`});
+  h+='</div></div>'});
+ $('tl').style.setProperty('--n',span);$('tl').innerHTML=h;
+ const list=all.filter(b=>b.start<ret&&b.end>rt).sort((a,b)=>a.start-b.start);
+ $('list').innerHTML=list.length?list.map(b=>`<div class="booking"><div><b>${esc(mlabel(b.machine))} · ${fmt(b.start)} 〜 ${fmt(b.end)}</b><small>${esc(b.name)} · ${b.rpm} rpm · ${b.temperature} ℃${b.memo?' · '+esc(b.memo):''}</small></div><button class="danger" onclick="askCancel('${b.id}')">取消</button></div>`).join(''):'<div class="emptymsg">この期間の予約はありません。</div>';
+}
+
+// ---- 予約 ----
+$('sdate').onchange=()=>{if($('edate').value<$('sdate').value)$('edate').value=$('sdate').value};
+$('name').addEventListener('change',()=>{try{localStorage.setItem('shakerNameDemo',$('name').value.trim())}catch(e){}render()});
+$('reserve').onclick=async()=>{
+ if(!db){alert('共有データベースに接続できていません。');return}
+ const name=$('name').value.trim(),machine=$('machine').value,rpm=$('rpm').value.trim(),temperature=$('temperature').value.trim();
+ const sd=$('sdate').value,ed=$('edate').value;
+ if(!name||!sd||!ed){alert('予約者名と開始・終了の日付を入力してください。');return}
+ if(rpm===''||Number(rpm)<0||temperature===''||!Number.isFinite(Number(temperature))){alert('震盪速度と温度を入力してください。');return}
+ const start=new Date(`${sd}T${$('stime').value}:00`).getTime(),end=new Date(`${ed}T${$('etime').value}:00`).getTime();
+ if(!(end>start)){alert('終了日時は開始日時より後にしてください。');return}
+ const b={id:crypto.randomUUID(),name,machine,rpm:Number(rpm),temperature:Number(temperature),start,end,memo:$('memo').value.trim(),created:Date.now()};
+ const clash=load().find(x=>x.machine===machine&&x.start<b.end&&b.start<x.end);
+ if(clash){alert(`${mlabel(machine)}は ${fmt(clash.start)} 〜 ${fmt(clash.end)} に ${clash.name} さんが予約しています。`);return}
+ $('reserve').disabled=true;
+ try{
+  const col=db.collection('bookings');
+  await col.doc(b.id).set(b);
+  // 同時予約の競合チェック：先に登録された方を優先
+  const snap=await col.where('machine','==',machine).get();
+  const loser=snap.docs.map(d=>d.data()).find(x=>x.id!==b.id&&x.start<b.end&&b.start<x.end&&(x.created<b.created||(x.created===b.created&&x.id<b.id)));
+  if(loser){await col.doc(b.id).delete();alert('ほぼ同時に他の方が先に予約しました。カレンダーを確認してください。');return}
+  try{localStorage.setItem('shakerNameDemo',name)}catch(e){}
+  $('memo').value='';rs=sod(new Date(start));render();
+  alert('予約しました。');
+ }catch(e){alert('予約に失敗しました：'+(e.message||e.code))}
+ finally{$('reserve').disabled=false}
+};
+
+// ---- 取消 ----
+window.askCancel=id=>{const b=load().find(x=>x.id===id);if(!b)return;cancelTarget=id;
+ $('modaltext').innerHTML=`<b>${esc(mlabel(b.machine))}</b><br>${fmt(b.start)} 〜 ${fmt(b.end)}<br>${esc(b.name)} · ${b.rpm} rpm · ${b.temperature} ℃${b.memo?'<br>'+esc(b.memo):''}`;
+ $('modal').style.display='flex'};
+$('closemodal').onclick=()=>{$('modal').style.display='none'};
+$('confirmcancel').onclick=async()=>{const id=cancelTarget;$('modal').style.display='none';if(!id||!db)return;try{await db.collection('bookings').doc(id).delete()}catch(e){alert('取り消せませんでした。もう一度お試しください。')}};
+
+// ---- 期間移動 ----
+const shift=n=>{rs=new Date(rs.getFullYear(),rs.getMonth(),rs.getDate()+n);render()};
+$('prev').onclick=()=>shift(-span);$('next').onclick=()=>shift(span);
+$('todayBtn').onclick=()=>{rs=sod(new Date());render()};
+$('span').onchange=()=>{span=Number($('span').value);render()};
+render();setInterval(render,6e4);
+</script>
+</body></html>
